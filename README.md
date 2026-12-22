@@ -139,6 +139,8 @@ Building the desktop app yourself: `cd apps/desktop && npm ci && npm run dev`.
 
 **Linux server / cloud VM** — the host runs headless on any distro (static binary, x86_64 + arm64). Setup, remote access and limitations: [Linux servers](https://www.codync.dev/docs/linux-servers) ([contributor notes](docs/guides/linux-servers.md)).
 
+**Docker** — `docker compose up -d --build` in a checkout builds the host and runs it in a container with Claude Code and Codex. Sign-in, pairing and limits: [Docker](docs/guides/docker.md).
+
 **Remote access** is direct on the same network or over Tailscale, with no account. From anywhere else, a free Cloudflare relay, end-to-end encrypted, needs the computer and the phone in the same account. Details: [Remote access](https://www.codync.dev/docs/remote-access) ([protocol](docs/reference/remote-relay.md)).
 
 **Agents** — install and sign in to whichever you use; Codync finds them. Claude Code, Codex and Pi run through their ACP adapters (fetched by `npx`, so Node.js is needed for those).
@@ -222,7 +224,7 @@ Data lives in `~/.codync`. The local bearer token authorizes loopback helpers an
 | `relay/` | Cloudflare Worker APNs relay with encrypted per-device tickets |
 | `private-relay/` | Single-process Node relay a person runs for their own computers: the cloud relay's WebSocket subset, without accounts |
 | `web/` | Website (Next.js static export, deployed on Vercel) |
-| `packaging/` | Homebrew cask and formula templates (published to `leepokai/homebrew-codync` on release) and `install.sh` (the curl installer) |
+| `packaging/` | Homebrew cask and formula templates (published to `leepokai/homebrew-codync` on release), `install.sh` (the curl installer) and `docker/` (the host's image, run by the root `compose.yaml`) |
 
 Build, install, restart and full checks: [development guide](docs/guides/development.md).
 
