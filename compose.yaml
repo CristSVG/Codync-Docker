@@ -14,8 +14,8 @@ services:
     environment:
       # Where phones reach the published port directly, such as http://192.168.1.20:19222. The relay needs neither.
       CODYNC_EXTERNAL_URL: ${CODYNC_EXTERNAL_URL:-}
-    # Lets Codex sandbox its commands, at a price: docs/guides/docker.md#codexs-sandbox
-    # security_opt: [seccomp=unconfined]
+    # Codex can't sandbox its commands under Docker's system call filter: docs/guides/docker.md#codexs-sandbox
+    security_opt: [seccomp=unconfined]
     ports:
       - ${CODYNC_LISTEN:-127.0.0.1}:19222:19222
     volumes:

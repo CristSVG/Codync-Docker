@@ -44,9 +44,11 @@ The container's user must be able to read the file, so its owner has to match `C
 
 ## Codex's sandbox
 
-Codex runs commands in a sandbox of its own, which needs user namespaces. Docker's default seccomp profile refuses them, so at every permission level that uses the sandbox its commands fail with `bwrap: No permissions to create a new namespace`. Claude Code isn't affected.
+Codex runs commands in a sandbox of its own, which needs user namespaces. Docker's default seccomp profile refuses them, so `compose.yaml` turns that system call filter off (`security_opt: [seccomp=unconfined]`). This applies to everything in the container and leaves more of the computer's kernel open to a bot that runs hostile code.
 
-Uncommenting `security_opt: [seccomp=unconfined]` in `compose.yaml` makes the sandbox work. It also takes Docker's system call filter off everything in the container, which leaves more of the computer's kernel open to a bot that runs hostile code. On a computer with AppArmor, such as Ubuntu, Docker's profile also refuses the mounts the sandbox makes, so it likely needs `apparmor=unconfined` as well (not tested). The other way is a permission level without the sandbox, where the container is the only boundary.
+If you don't use Codex, remove that line to get the filter back; Claude Code doesn't need it off. With the filter on, Codex's sandboxed commands fail with `bwrap: No permissions to create a new namespace`.
+
+On a computer with AppArmor, such as Ubuntu, Docker's AppArmor profile also refuses the mounts the sandbox makes, so Codex likely needs `apparmor=unconfined` in the same list too (not tested).
 
 ## Direct connections
 
