@@ -23,8 +23,8 @@ FROM node:24-bookworm-slim AS node
 FROM ubuntu:24.04
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates curl dbus-daemon git gnome-keyring less openssh-client procps python3 ripgrep tini \
-    && rm -rf /var/lib/apt/lists/*
+        ca-certificates curl dbus-daemon git gnome-keyring less openssh-client openssh-server procps python3 ripgrep tini \
+    && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_*
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
@@ -46,6 +46,7 @@ RUN userdel --remove ubuntu \
 
 COPY --from=build /usr/local/bin/codync-host /usr/local/bin/
 COPY --chmod=755 packaging/docker/entrypoint.sh /usr/local/bin/codync-entrypoint
+COPY packaging/docker/sshd_config /etc/ssh/codync_sshd_config
 
 USER codync
 WORKDIR /home/codync
@@ -55,7 +56,7 @@ ENV SHELL=/bin/bash \
     NPM_CONFIG_PREFIX=/home/codync/.local \
     PATH=/home/codync/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 VOLUME /home/codync
-EXPOSE 19222
+EXPOSE 19222 2222
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD curl -fsS http://127.0.0.1:19222/health > /dev/null
 ENTRYPOINT ["tini", "--", "codync-entrypoint"]
 CMD ["codync-host", "serve"]

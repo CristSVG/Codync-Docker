@@ -15,7 +15,7 @@ docker compose exec codync codync-host pair           # QR code; answer its ques
 
 Sign in to the agents you use; one is enough. In the Codync app, signed in to an account, scan the QR code and check that both sides show the same 6 digits. Answer `y` to add the container to your account: the phone then reaches it from anywhere through the relay, with no open port.
 
-Every `codync-host` command works the same way, such as `docker compose exec codync codync-host tui`. The host's API answers only callers inside the container, so a terminal UI or desktop app outside it can't connect, not even through the published port.
+Every `codync-host` command works the same way, such as `docker compose exec codync codync-host tui`. The host's API answers only callers inside the container, so a desktop app outside it connects over [SSH](#desktop-app), not through the published port.
 
 ## Settings
 
@@ -26,9 +26,29 @@ Set these in the shell or in a `.env` file beside `compose.yaml` (git ignores it
 | `CODYNC_NAME` | `codync-docker` | The computer's name in the apps |
 | `CODYNC_UID`, `CODYNC_GID` | `1000` | The container user's ids. Set them to the owner of a project folder you mount (`id -u`, `id -g`) before the first start |
 | `CODYNC_KEYRING_PASSWORD_FILE` | none | Turns on saved secrets, see below |
+| `CODYNC_SSH_KEY`, `CODYNC_SSH_LISTEN` | none, `127.0.0.1` | The desktop app, see below |
 | `CODYNC_LISTEN`, `CODYNC_EXTERNAL_URL` | `127.0.0.1`, none | A direct connection, see below |
 
 To work on a folder of the computer, mount it under `volumes` in `compose.yaml` (there is a commented line for it) and give the bot that path.
+
+## Desktop app
+
+The desktop app on another computer reaches the container over SSH, with a server of its own on port 2222. It is off until you give it a public key. On the computer with the app, print yours (`ssh-keygen -t ed25519` makes one; leave the passphrase empty or load the key in ssh-agent, since the app can't ask for it):
+
+```sh
+cat ~/.ssh/id_ed25519.pub
+```
+
+On the computer running the container, put that whole line in `.env`, then run `docker compose up -d --build`:
+
+```sh
+CODYNC_SSH_KEY="ssh-ed25519 AAAA… you@pc"
+CODYNC_SSH_LISTEN=0.0.0.0
+```
+
+In the app, open **Computers**, then under **Over SSH** choose **Add SSH computer**: host is the address of the computer running the container, user `codync`, port `2222`. Compare the fingerprint with `docker compose exec codync ssh-keygen -lf .codync-ssh/host_key`, then choose **Trust and connect**. Don't choose **Install** there: the host is already running.
+
+The key gives a shell in the container, so whoever holds it has everything the bots have. Only keys sign in, never passwords. Keep port 2222 on your own network. Without `CODYNC_SSH_KEY` the server doesn't start.
 
 ## Saved secrets
 

@@ -6,3 +6,4 @@ host/target
 !apps/ios/Kit/Sources/CodyncUI/Resources/Announcements/announcements.json
 !packaging/updates/host-public-key.txt
 !packaging/docker/entrypoint.sh
+!packaging/docker/sshd_config
